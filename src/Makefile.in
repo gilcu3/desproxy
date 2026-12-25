@@ -17,6 +17,7 @@ SHELL = /bin/sh
 INSTALL_PROGRAM = @INSTALL_PROGRAM@
 CC = @CC@
 CFLAGS = @CFLAGS@ -Wall
+LDFLAGS = @LDFLAGS@
 DEFS = @DEFS@ -DLOCALEDIR=\"$(localedir)\"
 LIBS = @LIBS@ -levent
 
@@ -29,19 +30,19 @@ bins = 	desproxy desproxy-inetd desproxy-socksserver \
 all: $(bins)
 
 desproxy: desproxy.o util.o md5.o
-	$(CC) $(CFLAGS) $(LIBS) util.o desproxy.o md5.o -o desproxy
+	$(CC) $(CFLAGS) $(LDFLAGS) util.o desproxy.o md5.o $(LIBS) -o desproxy
 
 desproxy-inetd: desproxy-inetd.o util.o md5.o
-	$(CC) $(CFLAGS) $(LIBS) util.o desproxy-inetd.o md5.o -o desproxy-inetd
+	$(CC) $(CFLAGS) $(LDFLAGS) util.o desproxy-inetd.o md5.o $(LIBS) -o desproxy-inetd
 
 desproxy-socksserver: desproxy-socksserver.o util.o md5.o
-	$(CC) $(CFLAGS) $(LIBS) util.o desproxy-socksserver.o md5.o -o desproxy-socksserver
+	$(CC) $(CFLAGS) $(LDFLAGS) util.o desproxy-socksserver.o md5.o $(LIBS) -o desproxy-socksserver
 
 desproxy-dns: desproxy-dns.o util.o md5.o
-	$(CC) $(CFLAGS) $(LIBS) util.o desproxy-dns.o md5.o -o desproxy-dns
+	$(CC) $(CFLAGS) $(LDFLAGS) util.o desproxy-dns.o md5.o $(LIBS) -o desproxy-dns
 
 socket2socket: socket2socket.o util.o md5.o
-	$(CC) $(CFLAGS) $(LIBS) util.o socket2socket.o md5.o -o socket2socket
+	$(CC) $(CFLAGS) $(LDFLAGS) util.o socket2socket.o md5.o $(LIBS) -o socket2socket
 
 md5.o: md5.c md5.h
 	$(CC) $(CFLAGS) $(DEFS) -c md5.c
