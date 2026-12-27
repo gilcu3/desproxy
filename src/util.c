@@ -109,7 +109,8 @@ get_console_line (void)
 {
   int count;
 
-  fgets (console_line, 256, stdin);
+  if (fgets (console_line, 256, stdin) == NULL)
+    console_line[0] = 0;
   for (count = 0; count < strlen (console_line); count++)
     if ((unsigned char) console_line[count] < 32)
       console_line[count] = 0;
@@ -248,7 +249,8 @@ strnsend (int fd, char *string, int len)
 		fflush(stdout);
 	}
 */
-  write (fd, string, len);
+  if (write (fd, string, len) == -1)
+    perror ("write");
   debug_printf ("strnsend>\n");
 }
 

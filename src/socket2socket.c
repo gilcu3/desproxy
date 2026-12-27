@@ -209,8 +209,9 @@ main (int argc, char **argv)
 			    {
 			      if (argc == 5)
 				{
-				  write (outfile, "[R->L]", 6);
-				  write (outfile, buffer, count);
+				  if (write (outfile, "[R->L]", 6) == -1
+				      || write (outfile, buffer, count) == -1)
+				    perror ("write");
 				  fsync (outfile);
 				}
 			      printf (" %d Bytes\n", count);
@@ -252,8 +253,9 @@ main (int argc, char **argv)
 			    {
 			      if (argc == 5)
 				{
-				  write (outfile, "[L->R]", 6);
-				  write (outfile, buffer, count);
+				  if (write (outfile, "[L->R]", 6) == -1
+				      || write (outfile, buffer, count) == -1)
+				    perror ("write");
 				  fsync (outfile);
 				}
 			      printf (" %d bytes\n", count);

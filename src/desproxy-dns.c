@@ -87,7 +87,7 @@ answer_request (int connection, int size)
   debug_printf ("#BEGIN OF REQUEST#");
   if (DEBUG)
     {
-      write (1, buffer, count);
+      fwrite (buffer, 1, count, stdout);
       fflush (stdout);
     }
   debug_printf ("#END OF REQUEST#");
