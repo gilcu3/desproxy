@@ -60,9 +60,9 @@ base64_encode (const char *s, char *p)
   length = strlen (s);
   for (i = 0; i < length; i += 3)
     {
-      *p++ = base64[s[0] >> 2];
-      *p++ = base64[((s[0] & 3) << 4) + (s[1] >> 4)];
-      *p++ = base64[((s[1] & 0xf) << 2) + (s[2] >> 6)];
+      *p++ = base64[(s[0] >> 2) & 0x3f];
+      *p++ = base64[((s[0] & 3) << 4) + ((s[1] >> 4) & 0xf)];
+      *p++ = base64[((s[1] & 0xf) << 2) + ((s[2] >> 6) & 3)];
       *p++ = base64[s[2] & 0x3f];
       s += 3;
     }
@@ -674,10 +674,12 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    {
 	      char up[256] = "";
 	      strncpy (up, getenv ("PROXY_USER"), 255);
-	      char user[256] = "";
-	      sscanf(up, "%[^:]", user);
-	      char passwd[256] = "";
-	      sscanf(up + strlen(user) + 1, "%s", passwd);
+	      char* user = up;
+	      char* passwd = strchr(up, ':');
+	      if(passwd != NULL)
+		*passwd++ = 0;
+	      else
+		passwd = "";
 	      char method[32] = "CONNECT";
 	      
 	      
