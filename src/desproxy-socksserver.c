@@ -174,6 +174,16 @@ method_accepted_v4 (int connection)
     }
 }
 
+static void
+send_v5_reply (int connection, char code)
+{
+  char reply[10] = { 5, code, 0, 1 };
+
+  memcpy (&reply[4], &server.sin_addr.s_addr, 4);
+  memcpy (&reply[8], &server.sin_port, 2);
+  strnsend (client_socket[connection], reply, sizeof (reply));
+}
+
 /*
  * Invoked when the method is accepted for protocol version 5
  */
@@ -199,9 +209,7 @@ method_accepted_v5 (int connection)
       /*
        * Send "Command not supported"
        */
-      strnsend (client_socket[connection], "\x05\x07\x00\x01", 4);
-      strnsend (client_socket[connection], (char *) &server.sin_port, 2);
-      strnsend (client_socket[connection], (char *) &server.sin_addr.s_addr, 4);
+      send_v5_reply (connection, 7);
       EOC (connection);
       return;
     }
@@ -254,8 +262,7 @@ method_accepted_v5 (int connection)
   else
     {
       debug_printf ("Address type %d not supported\n", buffer[3]);
-      strnsend (client_socket[connection],
-		"\x05\x08\x00\x01\x00\x00\x00\x00\x00\x00", 10);
+      send_v5_reply (connection, 8);
       EOC (connection);
       return;
     }
@@ -264,7 +271,7 @@ method_accepted_v5 (int connection)
       /*
        * Send "Host unreachable"
        */
-      strnsend (client_socket[connection], "\x05\x04\x00\x01", 4);
+      send_v5_reply (connection, 4);
       printf ("connect_host_to_proxy: ERROR\n");
       EOC (connection);
       return;
@@ -274,9 +281,7 @@ method_accepted_v5 (int connection)
       /*
        * Send "Success"
        */
-      strnsend (client_socket[connection], "\x05\x00\x00\x01", 4);
-      strnsend (client_socket[connection], (char *) &server.sin_port, 2);
-      strnsend (client_socket[connection], (char *) &server.sin_addr.s_addr, 4);
+      send_v5_reply (connection, 0);
       connection_status[connection] = BICONNECTED;
     }
 }
