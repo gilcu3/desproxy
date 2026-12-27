@@ -542,7 +542,7 @@ int
 connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 {
   int count;
-  char proxy_user[256];
+  char proxy_user[256] = "";
 
   debug_printf (">connect_host_to_proxy(%d,%s,%s)\n", connection, remote_host,
 		remote_port);
@@ -623,7 +623,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    init_http_header (string, sizeof (string), remote_host, remote_port);
 	    if (getenv ("PROXY_USER") != NULL)
 	    {
-	      char proxy_authorization_base64[257];
+	      char proxy_authorization_base64[(sizeof (proxy_user) + 2) / 3 * 4 + 1];
 
 	      strncpy (proxy_user, getenv ("PROXY_USER"), 255);
 	      base64_encode (proxy_user, proxy_authorization_base64);
@@ -675,7 +675,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    init_http_header (string, sizeof (string), remote_host, remote_port);
 	    if (getenv ("PROXY_USER") != NULL)
 	    {
-	      char up[256];
+	      char up[256] = "";
 	      strncpy (up, getenv ("PROXY_USER"), 255);
 	      char user[256] = "";
 	      sscanf(up, "%[^:]", user);
