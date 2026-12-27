@@ -13,6 +13,35 @@
 #include <event.h>  
 #include "desproxy.h"
 
+int status, fd, maxfd;
+int client_socket[MAX_CONNECTIONS];
+int proxy_socket[MAX_CONNECTIONS];
+int connection_status[MAX_CONNECTIONS];
+
+char *proxy_host;
+char *proxy_port;
+char *dns_server;
+char *local_port;
+
+char username[256], password[256];
+unsigned char string[256], console_line[256], HTTP_return_code[4];
+unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
+
+fd_set mask, rmask;
+
+struct sockaddr_in proxy;
+struct hostent *proxy_hostent;
+struct sockaddr_in server;
+struct sockaddr_in client;
+struct sockaddr_in remote;
+
+struct termios old_tty;
+
+int client_length;
+int server_length;
+int proxy_length;
+int remote_length;
+
 /*
  * Function : encode_base64 (const char *string, char *p)
  * Purpose  : creates a base 64 encoded string

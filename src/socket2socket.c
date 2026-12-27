@@ -14,8 +14,6 @@
 #define PROGRAM_VERSION VERSION
 #define PROGRAM_NAME "socket2socket"
 
-unsigned char client_socket_is_free[MAX_CONNECTIONS];
-int client_socket[MAX_CONNECTIONS];
 int remote_socket[MAX_CONNECTIONS];
 
 void

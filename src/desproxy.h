@@ -71,32 +71,31 @@
  */
 #define DEBUG 0
 
-int status, fd, maxfd;
-int client_socket[MAX_CONNECTIONS];
-int proxy_socket[MAX_CONNECTIONS];
-int connection_status[MAX_CONNECTIONS];
+extern int status, fd, maxfd;
+extern int client_socket[MAX_CONNECTIONS];
+extern int proxy_socket[MAX_CONNECTIONS];
+extern int connection_status[MAX_CONNECTIONS];
 
-char *proxy_host;
-char *proxy_port;
-char *dns_server;
-char *local_port;
+extern char *proxy_host;
+extern char *proxy_port;
+extern char *dns_server;
+extern char *local_port;
 
-char username[256], password[256];
-unsigned char string[256], console_line[256], HTTP_return_code[4];
-unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
+extern char username[256], password[256];
+extern unsigned char string[256], console_line[256], HTTP_return_code[4];
+extern unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
 
-fd_set mask, rmask;
+extern fd_set mask, rmask;
 
-struct sockaddr_in proxy;
-struct hostent *proxy_hostent;
-struct sockaddr_in server;
-struct sockaddr_in client;
-struct sockaddr_in proxy;
-struct sockaddr_in remote;
+extern struct sockaddr_in proxy;
+extern struct hostent *proxy_hostent;
+extern struct sockaddr_in server;
+extern struct sockaddr_in client;
+extern struct sockaddr_in remote;
 
-struct termios old_tty;
+extern struct termios old_tty;
 
-int client_length;
-int server_length;
-int proxy_length;
-int remote_length;
+extern int client_length;
+extern int server_length;
+extern int proxy_length;
+extern int remote_length;

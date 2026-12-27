@@ -20,7 +20,7 @@
 #define UDP_CONNECTION (MAX_CONNECTIONS - 1)
 
 char UDP_buffer[MAXREQUESTLEN];
-int request_socket, maxfd;
+int request_socket;
 
 struct request
 {

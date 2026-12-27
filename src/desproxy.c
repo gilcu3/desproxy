@@ -14,7 +14,6 @@
 #define PROGRAM_VERSION VERSION
 
 int request_socket;
-int connection_status[MAX_CONNECTIONS];
 char *remote_host, *remote_port;
 
 void
