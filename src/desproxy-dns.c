@@ -30,6 +30,18 @@ struct request
   unsigned short int bib;	// Bytes In Buffer
 } requests[MAX_CONNECTIONS];
 
+static void
+close_proxy_socket (int connection)
+{
+  if (proxy_socket[connection] >= 0)
+    {
+      FD_CLR (proxy_socket[connection], &mask);
+      FD_CLR (proxy_socket[connection], &rmask);
+      close (proxy_socket[connection]);
+      proxy_socket[connection] = -1;
+    }
+}
+
 /*
  * Function: void EOC_dns(int connection)
  * Purpose : terminates connection gracefully
@@ -45,9 +57,7 @@ EOC_dns (int connection)		// terminates connection
       FD_CLR (client_socket[connection], &rmask);
       close (client_socket[connection]);
     }
-  FD_CLR (proxy_socket[connection], &mask);
-  FD_CLR (proxy_socket[connection], &rmask);
-  close (proxy_socket[connection]);
+  close_proxy_socket (connection);
   client_socket_is_free[connection] = 1;
   debug_printf ("EOC_dns>\n");
 }
@@ -177,6 +187,7 @@ process_connection_request (void)
     }
   else
     {
+      proxy_socket[connection] = -1;
       client_length = sizeof (client);
       client_socket[connection] =
 	accept (request_socket, (struct sockaddr *) &client, &client_length);
