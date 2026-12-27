@@ -24,7 +24,7 @@ char *dns_server;
 char *local_port;
 
 char username[256], password[256];
-unsigned char string[256], console_line[256], HTTP_return_code[4];
+unsigned char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
 unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
 
 fd_set mask, rmask;
@@ -352,30 +352,32 @@ wait_for_2crlf (int fd)
 }
 
 
-void init_http_header(char* string, char* remote_host, char *remote_port){
-  char User_Agent[256];
-  strcpy (string, "CONNECT ");
-  strcat (string, remote_host);
-  strcat (string, ":");
-  strcat (string, remote_port);
-  strcat (string, " HTTP/1.1\r\nHost: ");
-  strcat (string, remote_host);
-  strcat (string, ":");
-  strcat (string, remote_port);
-  strcat (string, "\r\nUser-Agent: ");
-  if (getenv ("USER_AGENT") != NULL)
-    {
-       strncpy (User_Agent, getenv ("USER_AGENT"), 255);
-    }
-  else
-    {
-       strcpy (User_Agent, "Mozilla/4.0 (compatible; MSIE 5.5; Windows 98)");
-    }
-  strcat (string, User_Agent);
-  
+static int
+append_string (char *dest, size_t size, const char *fmt, ...)
+{
+  size_t used = strlen (dest);
+  int n;
+  va_list ap;
+
+  va_start (ap, fmt);
+  n = vsnprintf (dest + used, size - used, fmt, ap);
+  va_end (ap);
+  return (n < 0 || (size_t) n >= size - used) ? -1 : 0;
 }
 
+static void
+init_http_header (char *string, size_t size, char *remote_host,
+		  char *remote_port)
+{
+  char *User_Agent = getenv ("USER_AGENT");
 
+  if (User_Agent == NULL)
+    User_Agent = "Mozilla/4.0 (compatible; MSIE 5.5; Windows 98)";
+  string[0] = 0;
+  append_string (string, size, "CONNECT %s:%s HTTP/1.1\r\nHost: %s:%s",
+		 remote_host, remote_port, remote_host, remote_port);
+  append_string (string, size, "\r\nUser-Agent: %.255s", User_Agent);
+}
 
 #define MD5_HASHLEN (16)
 static void dump_hash(char *buf, const unsigned char *hash) 
@@ -541,7 +543,6 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 {
   int count;
   char proxy_user[256];
-  char User_Agent[256];
 
   debug_printf (">connect_host_to_proxy(%d,%s,%s)\n", connection, remote_host,
 		remote_port);
@@ -591,8 +592,12 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
     }
   debug_printf ("connect>\n");
   status = PROXY_OK;
-  init_http_header(string, remote_host, remote_port);
-  strcat (string, "\r\n\r\n");
+  init_http_header (string, sizeof (string), remote_host, remote_port);
+  if (append_string (string, sizeof (string), "\r\n\r\n") < 0)
+    {
+      printf ("connect_host_to_proxy: request too long\n");
+      return -7;
+    }
   strsend (proxy_socket[connection], string);
   int tries = 0;
   while (status == PROXY_OK)
@@ -615,17 +620,22 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	  if(strstr(buffer, "Proxy-Authenticate: Basic") != NULL){
 	    debug_printf("connect_host_to_proxy> Proxy-Authenticate: Basic\n");
 	    
-	    init_http_header(string, remote_host, remote_port);
+	    init_http_header (string, sizeof (string), remote_host, remote_port);
 	    if (getenv ("PROXY_USER") != NULL)
 	    {
 	      char proxy_authorization_base64[257];
 
 	      strncpy (proxy_user, getenv ("PROXY_USER"), 255);
 	      base64_encode (proxy_user, proxy_authorization_base64);
-	      strcat (string, "\r\nProxy-authorization: Basic ");
-	      strcat (string, proxy_authorization_base64);
+	      append_string (string, sizeof (string),
+			     "\r\nProxy-authorization: Basic %s",
+			     proxy_authorization_base64);
 	      //debug_printf ("Proxy-authorization: Basic %s\n", proxy_authorization_base64);
-	      strcat (string, "\r\n\r\n");
+	      if (append_string (string, sizeof (string), "\r\n\r\n") < 0)
+	      {
+		printf ("connect_host_to_proxy: request too long\n");
+		return -7;
+	      }
 	      if ((proxy_socket[connection] = socket (AF_INET, SOCK_STREAM, 0)) < 0)
 	      {
 		perror ("socket");
@@ -662,7 +672,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 		return -1;
 	    }
 	    
-	    init_http_header(string, remote_host, remote_port);
+	    init_http_header (string, sizeof (string), remote_host, remote_port);
 	    if (getenv ("PROXY_USER") != NULL)
 	    {
 	      char up[256];
@@ -672,7 +682,6 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	      char passwd[256] = "";
 	      sscanf(up + strlen(user) + 1, "%s", passwd);
 	      char method[32] = "CONNECT";
-	      strcat(string, "\r\nProxy-Authorization: Digest ");
 	      
 	      
 	      /* prepare an random string for cnounce */
@@ -689,11 +698,16 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 			      user, pa->realm, passwd, //user, realm, pass
 			      method, "/", nc, pa->nonce, cnonce, "auth"); // method, path, nc, cnonce
 	      
-	      strcat(string, auth_string);
+	      append_string (string, sizeof (string),
+			     "\r\nProxy-Authorization: Digest %s", auth_string);
 	      
 	      
 	      
-	      strcat (string, "\r\n\r\n");
+	      if (append_string (string, sizeof (string), "\r\n\r\n") < 0)
+	      {
+		printf ("connect_host_to_proxy: request too long\n");
+		return -7;
+	      }
 	      if ((proxy_socket[connection] = socket (AF_INET, SOCK_STREAM, 0)) < 0)
 	      {
 		perror ("socket");

@@ -65,6 +65,7 @@
 #define MAX_CONNECTIONS 500
 
 #define BUFFER_SIZE 1500
+#define REQUEST_SIZE 16384
 #define VERSION "0.1.1"
 /*
  * Debug level, 0 = none, 1 = basic, >1 = full
@@ -82,7 +83,7 @@ extern char *dns_server;
 extern char *local_port;
 
 extern char username[256], password[256];
-extern unsigned char string[256], console_line[256], HTTP_return_code[4];
+extern unsigned char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
 extern unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
 
 extern fd_set mask, rmask;
