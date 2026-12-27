@@ -275,9 +275,8 @@ main (int argc, char **argv)
 			     requests[connection].bib)) == -1)
 		    {
 		      perror ("read");
-		      exit (1);
 		    }
-		  if (count == 0)
+		  if (count <= 0)
 		    EOC_dns (connection);
 		  else
 		    {

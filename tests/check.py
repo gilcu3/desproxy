@@ -526,6 +526,18 @@ class DnsTest(unittest.TestCase):
             self.send(client, self.QUERY)
             self.assertEqual(self.answer(client), self.proxy.answer(self.QUERY))
 
+    def test_client_resets_connection(self):
+        query = struct.pack(">H", len(self.QUERY)) + self.QUERY
+        for length in (0, 1, 5, len(query)):
+            with self.subTest(length=length):
+                with connect(53) as client:
+                    client.sendall(query[:length])
+                    if length == len(query):
+                        self.answer(client)
+                    time.sleep(0.1)
+                    client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                self.assertEqual(self.udp(self.QUERY), self.proxy.answer(self.QUERY))
+
     def test_proxy_hangs_up(self):
         self.udp(self.QUERY)
         self.proxy.reply = b""
