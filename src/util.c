@@ -531,7 +531,6 @@ proxyauth* process_line(char* line){
 int
 connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 {
-  int count;
   char proxy_user[256] = "";
 
   debug_printf (">connect_host_to_proxy(%d,%s,%s)\n", connection, remote_host,
@@ -738,12 +737,12 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
   if (status == PROXY_FAULT)
     {
       /*
-       * if PROXY_FAULT then write HTTP response to stdout
+       * if PROXY_FAULT then write HTTP response headers to stdout
        */
       printf("HTTP CODE=%s\n", HTTP_return_code);
-      while ((count = read (proxy_socket[connection],
-			    buffer, sizeof (buffer))) != 0)
-	write (1, buffer, count);
+      while (memcmp (buffer, "\r\n", 2)
+	     && wait_for_crlf (proxy_socket[connection]) == 0)
+	printf ("%s", buffer);
       return -5;
     }
   /*
