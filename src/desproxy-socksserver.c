@@ -45,7 +45,7 @@ void
 nothing_read (int connection)
 {
   debug_printf (">nothing_read()\n");
-  if (read (client_socket[connection], buffer, 1) == -1)
+  if (read_all (client_socket[connection], buffer, 1) == -1)
     {
       perror ("read");
       EOC (connection);
@@ -84,7 +84,7 @@ void
 protocol_v4_ok (int connection)
 {
   debug_printf (">protocol_v4_ok()\n");
-  if (read (client_socket[connection], buffer, 1) == -1)
+  if (read_all (client_socket[connection], buffer, 1) == -1)
     {
       perror ("read");
       EOC (connection);
@@ -113,7 +113,7 @@ void
 protocol_v5_ok (int connection)
 {
   debug_printf (">protocol_v5_ok()\n");
-  if (read (client_socket[connection], buffer, 1) == -1)
+  if (read_all (client_socket[connection], buffer, 1) == -1)
     {
       perror ("read");
       EOC (connection);
@@ -133,7 +133,7 @@ void
 method_accepted_v4 (int connection)
 {
   debug_printf (">method_accepted()\n");
-  if (read (client_socket[connection], buffer, 6) == -1)
+  if (read_all (client_socket[connection], buffer, 6) == -1)
     {
       perror ("read");
       EOC (connection);
@@ -148,7 +148,7 @@ method_accepted_v4 (int connection)
   buffer[0] = 0xff;
   while (buffer[0] != 0)
     {
-      if (read (client_socket[connection], buffer, 1) == -1)
+      if (read_all (client_socket[connection], buffer, 1) == -1)
 	{
 	  perror ("read");
 	  EOC (connection);
@@ -183,7 +183,7 @@ method_accepted_v5 (int connection)
   unsigned char index;
 
   debug_printf (">method_accepted()\n");
-  if (read (client_socket[connection], buffer, 4) == -1)
+  if (read_all (client_socket[connection], buffer, 4) == -1)
     {
       perror ("read");
       EOC (connection);
@@ -207,7 +207,7 @@ method_accepted_v5 (int connection)
     }
   if (buffer[3] == 1)
     {
-      if (read (client_socket[connection], buffer, 6) == -1)
+      if (read_all (client_socket[connection], buffer, 6) == -1)
 	{
 	  perror ("read");
 	  EOC (connection);
@@ -222,7 +222,7 @@ method_accepted_v5 (int connection)
     }
   if (buffer[3] == 3)
     {
-      if (read (client_socket[connection], buffer, 1) == -1)
+      if (read_all (client_socket[connection], buffer, 1) == -1)
 	{
 	  perror ("read");
 	  EOC (connection);
@@ -232,7 +232,7 @@ method_accepted_v5 (int connection)
       strcpy (remote_host, "");
       for (index = buffer[0]; index > 0; index--)
 	{
-	  if (read (client_socket[connection], buffer, 1) == -1)
+	  if (read_all (client_socket[connection], buffer, 1) == -1)
 	    {
 	      perror ("read");
 	      EOC (connection);
@@ -242,7 +242,7 @@ method_accepted_v5 (int connection)
 	}
       strncat (remote_host, "\x00", 1);
       debug_printf ("remote_host %s\n", remote_host);
-      if (read (client_socket[connection], buffer, 2) == -1)
+      if (read_all (client_socket[connection], buffer, 2) == -1)
 	{
 	  perror ("read");
 	  EOC (connection);
@@ -278,7 +278,7 @@ nmethods_read (int connection)
 {
   unsigned char index;
   debug_printf (">nmethods_read()\n");
-  if (read
+  if (read_all
       (client_socket[connection], &methods[connection][0],
        nmethods[connection]) == -1)
     {

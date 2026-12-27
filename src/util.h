@@ -93,6 +93,8 @@ void print_program_version (char *PROGRAM_NAME, char *PROGRAM_VERSION);
  */
 char *parse_HTTP_return_code (void);
 
+int read_all (int fd, char *data, int size);
+
 /*
  * Function : void wait_for_crlf(int fd)
  * Purpose  : reads data from file descriptor until sequence CR LF found

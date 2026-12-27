@@ -62,20 +62,6 @@ EOC_dns (int connection)		// terminates connection
   debug_printf ("EOC_dns>\n");
 }
 
-static int
-read_all (int fd, char *data, int size)
-{
-  int count, total = 0;
-
-  while (total < size)
-    {
-      if ((count = read (fd, data + total, size - total)) <= 0)
-	return (-1);
-      total += count;
-    }
-  return (total);
-}
-
 int
 answer_request (int connection, int size)
 {

@@ -288,6 +288,20 @@ parse_HTTP_return_code (void)
   return HTTP_return_code;
 }
 
+int
+read_all (int fd, char *data, int size)
+{
+  int count, total = 0;
+
+  while (total < size)
+    {
+      if ((count = read (fd, data + total, size - total)) <= 0)
+	return (-1);
+      total += count;
+    }
+  return (total);
+}
+
 /*
  *  Function : void wait_for_crlf(int fd)
  *  Purpose  : reads data from file descriptor until sequence CR LF found
