@@ -16,6 +16,8 @@ all:
 	@cd src \
 	&& make \
 	&& cd ..
+check: all
+	@python3 tests/check.py
 clean:
 	@cd src \
 	&& make clean \
