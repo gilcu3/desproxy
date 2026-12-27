@@ -492,6 +492,7 @@ typedef struct proxyauth{
 proxyauth* process_line(char* line){
 	
 	proxyauth* pa = (proxyauth *)malloc(sizeof(proxyauth));
+	memset(pa, 0, sizeof(proxyauth));
 	// for now only looking for nonce and realm
 	char* where = strstr(line, "nonce");
 	if(where != NULL)strncpy(pa->nonce, where + 7, 32);
