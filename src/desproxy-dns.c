@@ -156,6 +156,33 @@ answer_request (int connection, int size)
   return (0);
 }
 
+static void
+process_requests (int connection)
+{
+  struct request *req = &requests[connection];
+
+  while (req->bib >= 2)		// if at least 2 bib (Bytes In Buffer), we have request size
+    {
+      req->size = ntohs (*((unsigned short int *) req->buffer));
+      if (req->size > MAXREQUESTLEN)
+	{
+	  printf (gettext ("TCP request too long\n"));
+	  EOC_dns (connection);
+	  return;
+	}
+      if (req->bib < req->size + 2)
+	return;
+      if (answer_request (connection, req->size) < 0)
+	{
+	  EOC_dns (connection);
+	  return;
+	}
+      close_proxy_socket (connection);
+      req->bib -= req->size + 2;
+      memmove (req->buffer, &req->buffer[req->size + 2], req->bib);
+    }
+}
+
 void
 parse_command_line (int argc, char **argv)
 {
@@ -283,27 +310,7 @@ main (int argc, char **argv)
 			      count);
 		      requests[connection].bib =
 			requests[connection].bib + count;
-		      if (requests[connection].bib > 2)	// if at least 2 bib (Bytes In Buffer), we have request size
-			{
-			  requests[connection].size =
-			    htons (*
-				   ((unsigned short int *)
-				    &requests[connection].buffer[0]));
-			  if (requests[connection].size > MAXREQUESTLEN)
-			    {
-			      printf (gettext ("TCP request too long\n"));
-			      EOC_dns (connection);
-			    }
-			  else if (requests[connection].size ==
-				   requests[connection].bib - 2)
-			    {
-			      if (answer_request
-				  (connection, requests[connection].size) < 0)
-				{
-				  EOC_dns (connection);
-				}
-			    }
-			}
+		      process_requests (connection);
 		    }
 		}
 	    }
