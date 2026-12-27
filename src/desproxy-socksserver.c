@@ -191,7 +191,7 @@ send_v5_reply (int connection, char code)
 void
 method_accepted_v5 (int connection)
 {
-  unsigned char index;
+  unsigned char length;
 
   debug_printf (">method_accepted()\n");
   if (read_all (client_socket[connection], buffer, 4) == -1)
@@ -238,18 +238,14 @@ method_accepted_v5 (int connection)
 	  return;
 	}
       debug_printf ("ATYP = DOMAINNAME\n");
-      strcpy (remote_host, "");
-      for (index = buffer[0]; index > 0; index--)
+      length = buffer[0];
+      if (read_all (client_socket[connection], remote_host, length) == -1)
 	{
-	  if (read_all (client_socket[connection], buffer, 1) == -1)
-	    {
-	      perror ("read");
-	      EOC (connection);
-	      return;
-	    }
-	  strncat (remote_host, buffer, 1);
+	  perror ("read");
+	  EOC (connection);
+	  return;
 	}
-      strncat (remote_host, "\x00", 1);
+      remote_host[length] = 0;
       debug_printf ("remote_host %s\n", remote_host);
       if (read_all (client_socket[connection], buffer, 2) == -1)
 	{

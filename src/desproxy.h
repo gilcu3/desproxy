@@ -83,7 +83,7 @@ extern char *dns_server;
 extern char *local_port;
 
 extern char username[256], password[256];
-extern unsigned char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
+extern char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
 extern unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
 
 extern fd_set mask, rmask;
@@ -96,7 +96,7 @@ extern struct sockaddr_in remote;
 
 extern struct termios old_tty;
 
-extern int client_length;
+extern socklen_t client_length;
 extern int server_length;
 extern int proxy_length;
 extern int remote_length;

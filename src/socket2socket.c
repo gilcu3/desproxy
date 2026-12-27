@@ -34,7 +34,8 @@ int
 main (int argc, char **argv)
 {
 
-  int request_socket, addrlen;
+  int request_socket;
+  socklen_t addrlen;
   int index, count;
   struct sockaddr_in server;
   struct sockaddr_in remote;

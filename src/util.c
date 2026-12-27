@@ -24,7 +24,7 @@ char *dns_server;
 char *local_port;
 
 char username[256], password[256];
-unsigned char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
+char string[REQUEST_SIZE], console_line[256], HTTP_return_code[4];
 unsigned char buffer[BUFFER_SIZE], client_socket_is_free[MAX_CONNECTIONS];
 
 fd_set mask, rmask;
@@ -37,7 +37,7 @@ struct sockaddr_in remote;
 
 struct termios old_tty;
 
-int client_length;
+socklen_t client_length;
 int server_length;
 int proxy_length;
 int remote_length;
@@ -111,7 +111,7 @@ get_console_line (void)
 
   fgets (console_line, 256, stdin);
   for (count = 0; count < strlen (console_line); count++)
-    if (console_line[count] < 32)
+    if ((unsigned char) console_line[count] < 32)
       console_line[count] = 0;
   return console_line;
 }
@@ -281,7 +281,8 @@ parse_HTTP_return_code (void)
    */
   strcpy (HTTP_return_code, "XXX");
 
-  if (!memcmp (buffer, "HTTP", 4) && (space = strchr (buffer, ' ')) != NULL)
+  if (!memcmp (buffer, "HTTP", 4)
+      && (space = strchr ((char *) buffer, ' ')) != NULL)
     {
       memcpy (HTTP_return_code, space + 1, 3);
       HTTP_return_code[3] = 0;
@@ -294,13 +295,13 @@ parse_HTTP_return_code (void)
 }
 
 int
-read_all (int fd, char *data, int size)
+read_all (int fd, void *data, int size)
 {
   int count, total = 0;
 
   while (total < size)
     {
-      if ((count = read (fd, data + total, size - total)) <= 0)
+      if ((count = read (fd, (char *) data + total, size - total)) <= 0)
 	return (-1);
       total += count;
     }
@@ -610,10 +611,10 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    {
 	      if (wait_for_crlf (proxy_socket[connection]) < 0)
 		return -4;
-	      if (!strncmp (buffer, "Proxy-Authenticate: Basic", 25)
-		  || (!strncmp (buffer, "Proxy-Authenticate: Digest", 26)
+	      if (!memcmp (buffer, "Proxy-Authenticate: Basic", 25)
+		  || (!memcmp (buffer, "Proxy-Authenticate: Digest", 26)
 		      && auth[0] == 0))
-		strcpy (auth, buffer);
+		strcpy (auth, (char *) buffer);
 	    }
 	  while (memcmp (buffer, "\r\n", 2));
 	  if(strstr(auth, "Proxy-Authenticate: Basic") != NULL){
