@@ -106,6 +106,7 @@ process_connection_request (void)
     }
   else
     {
+      proxy_socket[connection] = -1;
       client_length = sizeof (client);
       client_socket[connection] =
 	accept (request_socket, (struct sockaddr *) &client, &client_length);

@@ -52,6 +52,8 @@ void strtolower (char *string);
 void
 EOC (int connection);
 
+void close_proxy_socket (int connection);
+
 /*
  * Function : void mark_all_client_sockets_as_free(void)
  * Purpose  : initializes client sockets, marking all of them as free

@@ -30,18 +30,6 @@ struct request
   unsigned short int bib;	// Bytes In Buffer
 } requests[MAX_CONNECTIONS];
 
-static void
-close_proxy_socket (int connection)
-{
-  if (proxy_socket[connection] >= 0)
-    {
-      FD_CLR (proxy_socket[connection], &mask);
-      FD_CLR (proxy_socket[connection], &rmask);
-      close (proxy_socket[connection]);
-      proxy_socket[connection] = -1;
-    }
-}
-
 /*
  * Function: void EOC_dns(int connection)
  * Purpose : terminates connection gracefully

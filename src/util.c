@@ -145,6 +145,18 @@ print_connection (int connection, char *string)
   printf (" #%d: %s", connection, string);
 }
 
+void
+close_proxy_socket (int connection)
+{
+  if (proxy_socket[connection] >= 0)
+    {
+      FD_CLR (proxy_socket[connection], &mask);
+      FD_CLR (proxy_socket[connection], &rmask);
+      close (proxy_socket[connection]);
+      proxy_socket[connection] = -1;
+    }
+}
+
 /*
  * Function: void EOC (int connection)
  * Purpose : terminates connection gracefully
@@ -162,14 +174,7 @@ EOC (int connection)
   FD_CLR (client_socket[connection], &rmask);
   close (client_socket[connection]);
 
-  if (connection_status[connection] == BICONNECTED)
-    {
-      debug_printf ("connection_status[connection] == BICONNECTED\n");
-      
-      FD_CLR (proxy_socket[connection], &mask);
-      FD_CLR (proxy_socket[connection], &rmask);
-      close (proxy_socket[connection]);
-    }
+  close_proxy_socket (connection);
   connection_status[connection] = TO_RESET;
   print_connection (connection, gettext ("end of connection\n"));
 
@@ -631,6 +636,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 		printf ("connect_host_to_proxy: request too long\n");
 		return -7;
 	      }
+	      close_proxy_socket (connection);
 	      if ((proxy_socket[connection] = socket (AF_INET, SOCK_STREAM, 0)) < 0)
 	      {
 		perror ("socket");
@@ -699,6 +705,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 		printf ("connect_host_to_proxy: request too long\n");
 		return -7;
 	      }
+	      close_proxy_socket (connection);
 	      if ((proxy_socket[connection] = socket (AF_INET, SOCK_STREAM, 0)) < 0)
 	      {
 		perror ("socket");

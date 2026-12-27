@@ -369,6 +369,7 @@ process_connection_request (void)
     }
   else
     {
+      proxy_socket[connection] = -1;
       client_length = sizeof (client);
       client_socket[connection] =
 	accept (request_socket, (struct sockaddr *) &client, &client_length);
@@ -523,7 +524,8 @@ main (int argc, char **argv)
 	    {
 	      debug_printf ("connection_status[%d]=%d\n", connection,
 		      connection_status[connection]);
-	      if (FD_ISSET (proxy_socket[connection], &rmask))
+	      if (proxy_socket[connection] >= 0
+		  && FD_ISSET (proxy_socket[connection], &rmask))
 		{
 		  debug_printf ("FD_ISSET(proxy_socket[%d],&rmask)\n", connection);
 		}
