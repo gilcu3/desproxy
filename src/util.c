@@ -514,34 +514,6 @@ proxyauth* process_line(char* line){
 }
 
 
-proxyauth * get_param(char * buffer){
-	char line[BUFSIZE] = "";
-	int cur = 0;
-	int blen = strlen(buffer);
-	const char pauth[20] = "Proxy-Authenticate:";
-	const char conclose[18] = "Connection: close";
-	while(cur < blen){
-		sscanf(buffer + cur, " %[^\n]", line);
-		
-		cur += strlen(line) + 1;
-		
-		if(strncmp(line, pauth, strlen(pauth)) == 0){
-			return process_line(line);
-		}
-		if(strncmp(line, conclose, strlen(conclose)) == 0)break;
-	}
-	return NULL;
-	
-}
-
-
-
-
-
-
-
-
-
 /*
  * Function : int connect_host_to_proxy(int connection, char *remote_host
  *          : char *remote_port)
@@ -628,8 +600,19 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
       if (!strcmp (HTTP_return_code, "200"))
 	status = BICONNECTED;
       else if(!strcmp (HTTP_return_code, "407")){
-	  read (proxy_socket[connection], buffer, sizeof (buffer)); // hopefully buffer is big enough to receive the http header
-	  if(strstr(buffer, "Proxy-Authenticate: Basic") != NULL){
+	  char auth[BUFFER_SIZE] = "";
+
+	  do
+	    {
+	      if (wait_for_crlf (proxy_socket[connection]) < 0)
+		return -4;
+	      if (!strncmp (buffer, "Proxy-Authenticate: Basic", 25)
+		  || (!strncmp (buffer, "Proxy-Authenticate: Digest", 26)
+		      && auth[0] == 0))
+		strcpy (auth, buffer);
+	    }
+	  while (memcmp (buffer, "\r\n", 2));
+	  if(strstr(auth, "Proxy-Authenticate: Basic") != NULL){
 	    debug_printf("connect_host_to_proxy> Proxy-Authenticate: Basic\n");
 	    
 	    init_http_header (string, sizeof (string), remote_host, remote_port);
@@ -670,15 +653,11 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    }
 	  }
 	  
-	  else if(strstr(buffer, "Proxy-Authenticate: Digest") != NULL){
+	  else if(strstr(auth, "Proxy-Authenticate: Digest") != NULL){
 	    
 	    debug_printf("connect_host_to_proxy> Proxy-Authenticate: Digest\n");
 	    
-	    proxyauth* pa = get_param(buffer);
-	    if(pa == NULL){
-		perror ("proxy");
-		return -1;
-	    }
+	    proxyauth* pa = process_line(auth);
 	    if(strlen(pa->nonce) != 32){
 		perror("proxy(nonce)");
 		return -1;
