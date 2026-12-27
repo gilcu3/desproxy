@@ -14,6 +14,7 @@
 
 #define DNSPORT 53
 #define MAXREQUESTLEN 512
+#define MAXREPLYLEN 65535
 #define PROGRAM_NAME "desproxy-dns"
 #define PROGRAM_VERSION VERSION
 
@@ -24,7 +25,7 @@ int request_socket;
 
 struct request
 {
-  unsigned char buffer[MAXREQUESTLEN];
+  unsigned char buffer[MAXREQUESTLEN + 2];
   unsigned short int size;
   unsigned short int bib;	// Bytes In Buffer
 } requests[MAX_CONNECTIONS];
@@ -51,12 +52,26 @@ EOC_dns (int connection)		// terminates connection
   debug_printf ("EOC_dns>\n");
 }
 
+static int
+read_all (int fd, char *data, int size)
+{
+  int count, total = 0;
+
+  while (total < size)
+    {
+      if ((count = read (fd, data + total, size - total)) <= 0)
+	return (-1);
+      total += count;
+    }
+  return (total);
+}
+
 int
 answer_request (int connection, int size)
 {
   int count;
   int htons_size;
-  char buffer[MAXREQUESTLEN + 2];
+  char buffer[MAXREPLYLEN + 2];
 
   debug_printf (">answer_request(%d,%d)\n", connection, size);
   if (connection == UDP_CONNECTION)
@@ -93,16 +108,16 @@ answer_request (int connection, int size)
     }
   debug_printf ("#END OF REQUEST#");
   debug_printf ("LOCAL->PROXY(%d)\n", count);
-  if ((count = read (proxy_socket[connection], buffer, 2)) == -1)
+  if ((count = read_all (proxy_socket[connection], buffer, 2)) == -1)
     {
       perror ("read");
       return (-3);
     }
   size = ntohs (*((unsigned short int *) buffer));
   debug_printf ("size=%d\n", size);
-  if ((count = read (proxy_socket[connection], &buffer[2], size)) == -1)
+  if ((count = read_all (proxy_socket[connection], &buffer[2], size)) == -1)
     {
-      perror ("write");
+      perror ("read");
       return (-4);
     }
   debug_printf ("PROXY->LOCAL(%d)\n", count);
@@ -242,7 +257,8 @@ main (int argc, char **argv)
 		{
 		  if ((count =
 		       read (client_socket[connection], buffer,
-			     BUFFER_SIZE)) == -1)
+			     sizeof (requests[connection].buffer) -
+			     requests[connection].bib)) == -1)
 		    {
 		      perror ("read");
 		      exit (1);
@@ -262,8 +278,13 @@ main (int argc, char **argv)
 			    htons (*
 				   ((unsigned short int *)
 				    &requests[connection].buffer[0]));
-			  if (requests[connection].size ==
-			      requests[connection].bib - 2)
+			  if (requests[connection].size > MAXREQUESTLEN)
+			    {
+			      printf (gettext ("TCP request too long\n"));
+			      EOC_dns (connection);
+			    }
+			  else if (requests[connection].size ==
+				   requests[connection].bib - 2)
 			    {
 			      if (answer_request
 				  (connection, requests[connection].size) < 0)
