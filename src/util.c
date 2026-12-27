@@ -268,7 +268,7 @@ strsend (int fd, char *string)
 char *
 parse_HTTP_return_code (void)
 {
-  int count;
+  char *space;
 
   debug_printf (">parse_HTTP_return_code\n");
   /*
@@ -276,22 +276,16 @@ parse_HTTP_return_code (void)
    */
   strcpy (HTTP_return_code, "XXX");
 
-  if (!memcmp (buffer, "HTTP", 4))
+  if (!memcmp (buffer, "HTTP", 4) && (space = strchr (buffer, ' ')) != NULL)
     {
-      for (count = 0; buffer[count] != ' '; count++)
-	if (count == BUFFER_SIZE)
-	  break;
-      if (count < BUFFER_SIZE)
-	{
-	  memcpy (HTTP_return_code, &buffer[count + 1], 3);
-	  HTTP_return_code[3] = 0;
-	  debug_printf ("parse_HTTP_return_code>\n");
-	  return HTTP_return_code;
-	}
+      memcpy (HTTP_return_code, space + 1, 3);
+      HTTP_return_code[3] = 0;
+      debug_printf ("parse_HTTP_return_code>\n");
+      return HTTP_return_code;
     }
   printf ("parse_HTTP_return_code:");
   printf (gettext ("bad proxy response.\n"));
-  exit (1);
+  return HTTP_return_code;
 }
 
 /*
@@ -311,16 +305,20 @@ wait_for_crlf (int fd)
   count = 0;
   while (1)
     {
-      read (fd, &buffer[count], 1);
-      debug_printf ("%c", buffer[count]);
-      if ((buffer[count] == '\n') && (previous_byte == '\r'))
-	break;
-      if (count == BUFFER_SIZE)
+      if (count == BUFFER_SIZE - 1)
 	{
 	  printf (" (CASCA)\n\n");
 	  printf ("wait_for_crlf: BUFFER OVERFLOW!\n");
 	  return (-1);
 	}
+      if (read (fd, &buffer[count], 1) != 1)
+	{
+	  printf ("wait_for_crlf: connection closed by proxy\n");
+	  return (-1);
+	}
+      debug_printf ("%c", buffer[count]);
+      if ((buffer[count] == '\n') && (previous_byte == '\r'))
+	break;
       previous_byte = buffer[count];
       count++;
     }
@@ -609,11 +607,10 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	return -4;
       }
       if (wait_for_crlf (proxy_socket[connection]) < 0)
-      {
-	      EOC (connection);
-	      return -4;
-      }
+	return -4;
       parse_HTTP_return_code ();
+      if (!strcmp (HTTP_return_code, "XXX"))
+	return -4;
       if (!strcmp (HTTP_return_code, "200"))
 	status = BICONNECTED;
       else if(!strcmp (HTTP_return_code, "407")){
