@@ -500,7 +500,7 @@ char* digest_authentication_encode(char* user, char* realm, char* passwd, char *
 #define BUFSIZE 4096
 typedef struct proxyauth{
 	char realm[BUFSIZE];
-	char nonce[33];
+	char nonce[BUFSIZE];
 	char qop[BUFSIZE];
 	int stale;
 }proxyauth;
@@ -511,8 +511,8 @@ proxyauth* process_line(char* line){
 	proxyauth* pa = (proxyauth *)malloc(sizeof(proxyauth));
 	memset(pa, 0, sizeof(proxyauth));
 	// for now only looking for nonce and realm
-	char* where = strstr(line, "nonce");
-	if(where != NULL)strncpy(pa->nonce, where + 7, 32);
+	char* where = strstr(line, "nonce=\"");
+	if(where != NULL)sscanf(where + 7, "%[^\"]", pa->nonce);
 	where = strstr(line, "realm");
 	if(where != NULL)sscanf(where + 7, "%[^\"]", pa->realm);
 	return pa;
@@ -663,7 +663,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    debug_printf("connect_host_to_proxy> Proxy-Authenticate: Digest\n");
 	    
 	    proxyauth* pa = process_line(auth);
-	    if(strlen(pa->nonce) != 32){
+	    if(pa->nonce[0] == 0){
 		perror("proxy(nonce)");
 		free(pa);
 		return -1;
