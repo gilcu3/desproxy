@@ -22,7 +22,7 @@ DEFS = @DEFS@ -DLOCALEDIR=\"$(localedir)\"
 LIBS = @LIBS@ -levent
 
 objects = util.o desproxy.o desproxy-inetd.o desproxy-socksserver.o \
-          desproxy-dns.o socket2socket.o
+          desproxy-dns.o socket2socket.o md5.o
 
 bins = 	desproxy desproxy-inetd desproxy-socksserver \
 	desproxy-dns socket2socket
@@ -65,6 +65,9 @@ socket2socket.o: socket2socket.c desproxy.h
 	
 util.o:	util.c desproxy.h
 	$(CC) $(CFLAGS) $(DEFS) -c util.c
+
+util.o desproxy.o desproxy-inetd.o desproxy-socksserver.o \
+desproxy-dns.o socket2socket.o: util.h md5.h
 
 clean:
 	rm -rf $(objects) $(bins) desproxy.conf

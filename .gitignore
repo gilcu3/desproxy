@@ -31,3 +31,15 @@
 # Debug files
 *.dSYM/
 *.su
+
+# Build output
+/Makefile
+/config.h
+/config.log
+/config.status
+/src/Makefile
+/src/desproxy
+/src/desproxy-dns
+/src/desproxy-inetd
+/src/desproxy-socksserver
+/src/socket2socket
