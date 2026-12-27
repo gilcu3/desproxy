@@ -366,6 +366,7 @@ process_connection_request (void)
   if (connection == MAX_CONNECTIONS)
     {
       printf (gettext ("There are no connections available at this time\n"));
+      FD_CLR (request_socket, &mask);
     }
   else
     {
@@ -376,7 +377,7 @@ process_connection_request (void)
       if (client_socket[connection] < 0)
 	{
 	  perror ("accept");
-	  EOC (connection);
+	  FD_CLR (request_socket, &mask);
 	  return;
 	}
       debug_printf ("accept> (%d)\n", client_socket[connection]);
@@ -417,6 +418,7 @@ main (int argc, char **argv)
       timeout.tv_sec = 5;
       timeout.tv_usec = 0;
       nfound = select (maxfd + 1, &rmask, NULL, NULL, &timeout);
+      FD_SET (request_socket, &mask);
       if (DEBUG > 1)
       debug_printf ("nfound> (%d)\n", nfound);
       if (nfound < 0)
