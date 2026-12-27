@@ -12,6 +12,7 @@
 #include "desproxy.h"
 #define PROGRAM_NAME "desproxy-socksserver"
 #define PROGRAM_VERSION VERSION
+#define HANDSHAKE_TIMEOUT 10
 
 int request_socket, request_length;
 char remote_host[256], remote_port[6];
@@ -363,6 +364,7 @@ void
 process_connection_request (void)
 {
   int connection;
+  struct timeval timeout = { HANDSHAKE_TIMEOUT, 0 };
 
   debug_printf (">process_connection_request()\n");
   for (connection = 0; connection < MAX_CONNECTIONS; connection++)
@@ -387,6 +389,9 @@ process_connection_request (void)
 	}
       debug_printf ("accept> (%d)\n", client_socket[connection]);
       client_socket_is_free[connection] = 0;
+      if (setsockopt (client_socket[connection], SOL_SOCKET, SO_RCVTIMEO,
+		      &timeout, sizeof (timeout)) < 0)
+	perror ("setsockopt");
       printf (gettext ("Connection request from %s, port %d\n"),
 	      inet_ntoa (client.sin_addr), ntohs (client.sin_port));
       if (client_socket[connection] > maxfd)
