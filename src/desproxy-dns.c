@@ -295,7 +295,7 @@ main (int argc, char **argv)
       memset (&client, 0, sizeof client);
       if ((count = recvfrom (client_socket[UDP_CONNECTION], UDP_buffer, MAXREQUESTLEN, 0, (struct sockaddr *) &client, &client_length)) < 1)	// UDP connections
 	{
-	  if (errno != EAGAIN)
+	  if (count < 0 && errno != EAGAIN)
 	    {
 	      perror ("recvfrom");
 	      exit (1);

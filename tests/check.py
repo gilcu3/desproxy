@@ -495,6 +495,11 @@ class DnsTest(unittest.TestCase):
             with self.subTest(size=size):
                 self.assertEqual(self.udp(self.QUERY), self.proxy.answer(self.QUERY))
 
+    def test_empty_udp_packet(self):
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
+            client.sendto(b"", ("127.0.0.1", 53))
+        self.assertEqual(self.udp(self.QUERY), self.proxy.answer(self.QUERY))
+
     def test_several_queries(self):
         queries = [b"\x00%dquery" % number for number in range(3)]
         with self.subTest("one after another"), connect(53) as client:
