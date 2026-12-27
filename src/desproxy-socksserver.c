@@ -220,7 +220,7 @@ method_accepted_v5 (int connection)
 	       buffer[3]);
       sprintf (remote_port, "%d", buffer[4] * 256 + buffer[5]);
     }
-  if (buffer[3] == 3)
+  else if (buffer[3] == 3)
     {
       if (read_all (client_socket[connection], buffer, 1) == -1)
 	{
@@ -250,6 +250,14 @@ method_accepted_v5 (int connection)
 	}
       sprintf (remote_port, "%d", buffer[0] * 256 + buffer[1]);
       debug_printf ("remote_port %s\n", remote_port);
+    }
+  else
+    {
+      debug_printf ("Address type %d not supported\n", buffer[3]);
+      strnsend (client_socket[connection],
+		"\x05\x08\x00\x01\x00\x00\x00\x00\x00\x00", 10);
+      EOC (connection);
+      return;
     }
   if (connect_host_to_proxy (connection, remote_host, remote_port) != 0)
     {
