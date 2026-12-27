@@ -665,6 +665,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	    proxyauth* pa = process_line(auth);
 	    if(strlen(pa->nonce) != 32){
 		perror("proxy(nonce)");
+		free(pa);
 		return -1;
 	    }
 	    
@@ -696,6 +697,8 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	      
 	      append_string (string, sizeof (string),
 			     "\r\nProxy-Authorization: Digest %s", auth_string);
+	      free(auth_string);
+	      free(pa);
 	      
 	      
 	      
@@ -723,6 +726,7 @@ connect_host_to_proxy (int connection, char *remote_host, char *remote_port)
 	      strsend (proxy_socket[connection], string);
 	    }
 	    else{
+	      free(pa);
 	      status = PROXY_FAULT;
 	    }
 	  }
