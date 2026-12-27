@@ -66,7 +66,7 @@
 
 #define BUFFER_SIZE 1500
 #define REQUEST_SIZE 16384
-#define VERSION "0.1.1"
+#define VERSION "0.1.2"
 /*
  * Debug level, 0 = none, 1 = basic, >1 = full
  */

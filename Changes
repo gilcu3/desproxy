@@ -1,3 +1,20 @@
+0.1.2 (12/27/2026)	- Fixed buffer overflows with long host names, a long
+			  PROXY_USER, and big DNS queries or answers.
+			- Servers no longer stop or hang because of bad proxy
+			  replies, too many clients, or clients that disconnect
+			  or go silent.
+			- Fixed socket and memory leaks.
+			- Fixed proxy logins with long error pages, digest
+			  nonces of any length, and unusual characters in
+			  PROXY_USER.
+			- desproxy-dns answers all queries on a TCP connection.
+			- Fixed SOCKS5 replies, and IP addresses ending in .3.
+			- Compiles without warnings with current gcc and clang.
+			- Added a test suite: make check (needs python3).
+
+0.1.1 (10/06/2017)	- Added digest proxy authentication (MD5). It uses
+			  PROXY_USER, like basic authentication.
+
 0.1.0-pre3 (10/06/2004) - Patched desproxy-dns.c, the UDP short write bug
 			  should be ironed out.
 
