@@ -8,6 +8,7 @@
 
 SHELL = /bin/sh
 prefix = @prefix@
+datarootdir = @datarootdir@
 datadir = @datadir@
 localedir = $(datadir)/locale
 bindir = @prefix@/bin
